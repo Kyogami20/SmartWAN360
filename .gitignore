@@ -1,0 +1,55 @@
+
+# =====================================
+# SMARTWAN 360 - GITIGNORE
+# =====================================
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# React / Node.js
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+*.tsbuildinfo
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.ssh/
+*.token
+
+# Configuracion local del editor
+.vscode/
+.idea/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Archivos temporales
+*.tmp
+*.log
+*.sock
+*.pid
+
+# Capturas de trafico
+*.pcap
+*.pcapng
+
+# Imagenes de maquinas virtuales
+*.vdi
+*.vmdk
+*.qcow2
+*.iso
+*.utm/
