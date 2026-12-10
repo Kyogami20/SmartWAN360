@@ -4,9 +4,9 @@ import Analytics from './pages/Analytics'
 import Topology from './pages/Topology'
 import Experiments from './pages/Experiments'
 import { useLabOperations } from './hooks/useLabOperations'
+import History from './pages/History'
 
 import {
-  History,
   AlertCircle,
   LoaderCircle,
 } from 'lucide-react'
@@ -32,12 +32,6 @@ const pageNames: Record<Page, string> = {
   history: 'Historial',
 }
 
-const pendingPages = {
-  history: {
-    icon: History,
-    description: 'Consulta de experimentos y resultados anteriores.',
-  },
-}
 
 function App() {
   const [page, setPage] = useState<Page>('dashboard')
@@ -264,7 +258,7 @@ function App() {
           )}
 
           {page === 'history' && (
-            <PendingPage page={page} />
+            <History />
           )}
 
         </main>
@@ -272,46 +266,6 @@ function App() {
       </div>
 
     </div>
-  )
-}
-
-function PendingPage({
-  page,
-}: {
-  page: 'history'
-}) {
-  const configuration = pendingPages[page]
-  const Icon = configuration.icon
-
-  return (
-    <section className="flex min-h-[65vh] flex-col
-                        items-center justify-center
-                        rounded-2xl border border-slate-800
-                        bg-[#111a29] p-8 text-center">
-
-      <div className="mb-6 rounded-2xl
-                      bg-blue-500/10 p-5">
-
-        <Icon size={38} className="text-blue-400" />
-
-      </div>
-
-      <h2 className="text-2xl font-semibold text-white">
-        {pageNames[page]}
-      </h2>
-
-      <p className="mt-3 max-w-md text-sm text-slate-400">
-        {configuration.description}
-      </p>
-
-      <span className="mt-5 rounded-full
-                       border border-blue-500/20
-                       bg-blue-500/10 px-4 py-1.5
-                       text-xs text-blue-400">
-        Módulo en desarrollo
-      </span>
-
-    </section>
   )
 }
 
