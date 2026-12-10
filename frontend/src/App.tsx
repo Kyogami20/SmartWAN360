@@ -1,9 +1,9 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Analytics from './pages/Analytics'
+import Topology from './pages/Topology'
 
 import {
-  Network,
   FlaskConical,
   History,
   AlertCircle,
@@ -32,10 +32,6 @@ const pageNames: Record<Page, string> = {
 }
 
 const pendingPages = {
-  topology: {
-    icon: Network,
-    description: 'Visualización interactiva de la infraestructura WAN.',
-  },
   experiments: {
     icon: FlaskConical,
     description: 'Control de algoritmos y ejecución de benchmarks.',
@@ -211,7 +207,13 @@ function App() {
             </>
           )}
 
-          {page !== 'dashboard' && page !== 'analytics' && (
+          {page === 'topology' && (
+            <Topology lab={lab} />
+          )}
+
+          {page !== 'dashboard' &&
+          page !== 'analytics' &&
+          page !== 'topology' && (
             <PendingPage page={page} />
           )}
 
@@ -226,7 +228,7 @@ function App() {
 function PendingPage({
   page,
 }: {
-  page: Exclude<Page, 'dashboard' | 'analytics'>
+  page: Exclude<Page, 'dashboard' | 'analytics' | 'topology'>
 }) {
   const configuration = pendingPages[page]
   const Icon = configuration.icon
