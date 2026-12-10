@@ -2,9 +2,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import Analytics from './pages/Analytics'
 import Topology from './pages/Topology'
+import Experiments from './pages/Experiments'
+import { useLabOperations } from './hooks/useLabOperations'
 
 import {
-  FlaskConical,
   History,
   AlertCircle,
   LoaderCircle,
@@ -32,10 +33,6 @@ const pageNames: Record<Page, string> = {
 }
 
 const pendingPages = {
-  experiments: {
-    icon: FlaskConical,
-    description: 'Control de algoritmos y ejecución de benchmarks.',
-  },
   history: {
     icon: History,
     description: 'Consulta de experimentos y resultados anteriores.',
@@ -104,8 +101,9 @@ function App() {
     void loadData()
   }, [loadData])
 
-
   const labOnline = lab?.status === 'running'
+
+  const operations = useLabOperations(refresh)
 
   return (
     <div className="min-h-screen bg-[#090e19]">
@@ -121,12 +119,58 @@ function App() {
         <Header
           title={pageNames[page]}
           labOnline={labOnline}
-          refreshing={loading}
+          refreshing={loading || operations.busy}
           onRefresh={refresh}
         />
 
         <main className="mx-auto max-w-[1600px]
                          p-4 sm:p-6 lg:p-8">
+
+                    
+          {operations.busy && (
+            <div
+              role="status"
+              className="mb-5 flex flex-wrap items-center
+                        justify-between gap-3 rounded-xl
+                        border border-blue-500/20
+                        bg-blue-500/10 p-4"
+            >
+
+              <div className="flex items-center gap-3">
+
+                <LoaderCircle
+                  size={19}
+                  className="animate-spin text-blue-400"
+                />
+
+                <span className="text-sm text-blue-400">
+
+                  {operations.operation === 'benchmark'
+                    ? 'SmartWAN está ejecutando un benchmark.'
+                    : 'Configurando el motor de optimización.'}
+
+                </span>
+
+              </div>
+
+              {page !== 'experiments' && (
+
+                <button
+                  onClick={() => setPage('experiments')}
+                  className="rounded-lg border
+                            border-blue-500/30 px-3 py-2
+                            text-xs text-blue-400
+                            hover:bg-blue-500/10"
+                >
+
+                  Ver operación
+
+                </button>
+
+              )}
+
+            </div>
+          )}
 
           {dashboardError && (
             <div className="mb-5 flex items-start gap-3
@@ -211,9 +255,15 @@ function App() {
             <Topology lab={lab} />
           )}
 
-          {page !== 'dashboard' &&
-          page !== 'analytics' &&
-          page !== 'topology' && (
+          {page === 'experiments' && (
+            <Experiments
+              lab={lab}
+              refreshing={loading}
+              operations={operations}
+            />
+          )}
+
+          {page === 'history' && (
             <PendingPage page={page} />
           )}
 
@@ -228,7 +278,7 @@ function App() {
 function PendingPage({
   page,
 }: {
-  page: Exclude<Page, 'dashboard' | 'analytics' | 'topology'>
+  page: 'history'
 }) {
   const configuration = pendingPages[page]
   const Icon = configuration.icon
