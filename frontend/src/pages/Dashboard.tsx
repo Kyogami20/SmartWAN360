@@ -13,6 +13,7 @@ import {
 import { motion } from 'motion/react'
 
 import MetricCard from '../components/dashboard/MetricCard'
+import AlgorithmChart from '../components/charts/AlgorithmChart'
 
 import type {
   DashboardData,
@@ -297,7 +298,10 @@ export default function Dashboard({
         </section>
 
       </div>
-
+            <AlgorithmChart
+        results={data.results}
+        metric="wan"
+        />
       <section className="rounded-2xl border
                           border-slate-800 bg-[#111a29] p-6">
 

@@ -1,10 +1,10 @@
 
 import { useCallback, useEffect, useState } from 'react'
+import Analytics from './pages/Analytics'
 
 import {
   Network,
   FlaskConical,
-  BarChart3,
   History,
   AlertCircle,
   LoaderCircle,
@@ -39,10 +39,6 @@ const pendingPages = {
   experiments: {
     icon: FlaskConical,
     description: 'Control de algoritmos y ejecución de benchmarks.',
-  },
-  analytics: {
-    icon: BarChart3,
-    description: 'Comparación de rendimiento entre algoritmos.',
   },
   history: {
     icon: History,
@@ -196,7 +192,26 @@ function App() {
             </>
           )}
 
-          {page !== 'dashboard' && (
+          
+          {page === 'analytics' && (
+            <>
+              {data ? (
+                <Analytics data={data} />
+              ) : (
+                <div className="rounded-2xl border
+                                border-slate-800 bg-[#111a29]
+                                p-8 text-sm text-slate-400">
+
+                  {loading
+                    ? 'Recuperando resultados experimentales...'
+                    : 'No hay resultados disponibles para analizar.'}
+
+                </div>
+              )}
+            </>
+          )}
+
+          {page !== 'dashboard' && page !== 'analytics' && (
             <PendingPage page={page} />
           )}
 
@@ -211,7 +226,7 @@ function App() {
 function PendingPage({
   page,
 }: {
-  page: Exclude<Page, 'dashboard'>
+  page: Exclude<Page, 'dashboard' | 'analytics'>
 }) {
   const configuration = pendingPages[page]
   const Icon = configuration.icon
