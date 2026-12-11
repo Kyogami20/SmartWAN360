@@ -59,6 +59,7 @@ type Filter =
   | 'all'
   | 'enterprise.json'
   | 'reporte.txt'
+  | 'aleatorio.bin'
 
 interface LoadedExperiment {
   id: string
@@ -495,6 +496,10 @@ useEffect(() => {
                 Reporte de texto
               </option>
 
+              <option value="aleatorio.bin">
+                Datos incompresibles
+              </option>
+
             </select>
 
           </div>
@@ -754,11 +759,11 @@ useEffect(() => {
               />
 
               <MetricCard
-                title="Rendimiento efectivo"
+                title="Goodput"
                 value={formatMbps(
                   adaptive.effective_mbps
                 )}
-                description="Datos originales por segundo."
+                description="Datos útiles entregados por segundo (no es la capacidad del enlace)."
                 icon={Gauge}
               />
 

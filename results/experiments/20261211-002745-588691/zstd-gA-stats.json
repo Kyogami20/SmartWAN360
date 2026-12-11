@@ -1,0 +1,28 @@
+{
+    "algorithm": "zstd",
+    "bandwidth_mbps": 5.0,
+    "sent_packets": 1254,
+    "received_packets": 1877,
+    "original_bytes": 65370,
+    "compressed_bytes": 65370,
+    "sent_bytes": 74148,
+    "received_bytes": 260670,
+    "restored_bytes": 2617867,
+    "compress_seconds": 0.00574318299004517,
+    "decompress_seconds": 0.007728028984274715,
+    "cpu_seconds": 0.074298575,
+    "mode_counts": {
+        "RAW": 1254,
+        "LZ4": 0,
+        "ZSTD": 0,
+        "ZSTD_DICT": 0
+    },
+    "decision_counts": {
+        "ICMP": 0,
+        "SMALL": 0,
+        "HIGH_ENTROPY": 0,
+        "PROBE": 0,
+        "CACHED": 0,
+        "OTHER": 0
+    }
+}

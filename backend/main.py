@@ -3,6 +3,8 @@ from pydantic import BaseModel
 from backend.lab_client import request_lab
 from fastapi import FastAPI, HTTPException
 
+from network.wan_profile import as_dict as wan_profile
+
 from backend.repository import (
     get_experiments,
     get_latest_experiment,
@@ -81,10 +83,7 @@ def topology():
 
     return {
         'configuration': 'nominal',
-        'wan': {
-            'bandwidth_mbps': 5,
-            'delay_ms': 25
-        },
+        'wan': wan_profile(),
         'nodes': [
             {
                 'id': 'c1',
@@ -203,7 +202,8 @@ class BenchmarkRequest(BaseModel):
 
     filename: Literal[
         'reporte.txt',
-        'enterprise.json'
+        'enterprise.json',
+        'aleatorio.bin'
     ] = 'enterprise.json'
 
 

@@ -71,8 +71,8 @@ const configuration = {
   },
 
   throughput: {
-    title: 'Rendimiento efectivo',
-    description: 'Volumen original entregado por segundo.',
+    title: 'Goodput',
+    description: 'Datos útiles entregados por segundo (no es la capacidad del enlace).',
     unit: 'Mbps',
     getValue: (r: ExperimentResult) =>
       r.effective_mbps,

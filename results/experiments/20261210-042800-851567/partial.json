@@ -1,0 +1,74 @@
+[
+    {
+        "algorithm": "baseline",
+        "filename": "reporte.txt",
+        "original_bytes": 2520000,
+        "wan_bytes": 2452343,
+        "wan_packets": 1757,
+        "duration_seconds": 4.385183,
+        "effective_mbps": 4.597299588181383,
+        "integrity": true,
+        "sha256": "1f9c22f135a6570e5b71ca5f3a17bfe21fed7886f0d177922796caed0c624b5e",
+        "pcap": "/home/ricardo/SmartWAN360/results/experiments/20261210-042800-851567/baseline.pcap"
+    },
+    {
+        "algorithm": "raw",
+        "filename": "reporte.txt",
+        "original_bytes": 2520000,
+        "wan_bytes": 2625956,
+        "wan_packets": 2787,
+        "duration_seconds": 4.480869,
+        "effective_mbps": 4.499127289818113,
+        "integrity": true,
+        "sha256": "1f9c22f135a6570e5b71ca5f3a17bfe21fed7886f0d177922796caed0c624b5e",
+        "pcap": "/home/ricardo/SmartWAN360/results/experiments/20261210-042800-851567/raw.pcap"
+    },
+    {
+        "algorithm": "lz4",
+        "filename": "reporte.txt",
+        "original_bytes": 2520000,
+        "wan_bytes": 321396,
+        "wan_packets": 2197,
+        "duration_seconds": 0.826596,
+        "effective_mbps": 24.389181655851225,
+        "integrity": true,
+        "sha256": "1f9c22f135a6570e5b71ca5f3a17bfe21fed7886f0d177922796caed0c624b5e",
+        "pcap": "/home/ricardo/SmartWAN360/results/experiments/20261210-042800-851567/lz4.pcap"
+    },
+    {
+        "algorithm": "zstd",
+        "filename": "reporte.txt",
+        "original_bytes": 2520000,
+        "wan_bytes": 324944,
+        "wan_packets": 2188,
+        "duration_seconds": 0.831094,
+        "effective_mbps": 24.25718390458841,
+        "integrity": true,
+        "sha256": "1f9c22f135a6570e5b71ca5f3a17bfe21fed7886f0d177922796caed0c624b5e",
+        "pcap": "/home/ricardo/SmartWAN360/results/experiments/20261210-042800-851567/zstd.pcap"
+    },
+    {
+        "algorithm": "zstd_dict",
+        "filename": "reporte.txt",
+        "original_bytes": 2520000,
+        "wan_bytes": 310558,
+        "wan_packets": 2363,
+        "duration_seconds": 0.778369,
+        "effective_mbps": 25.9003120627877,
+        "integrity": true,
+        "sha256": "1f9c22f135a6570e5b71ca5f3a17bfe21fed7886f0d177922796caed0c624b5e",
+        "pcap": "/home/ricardo/SmartWAN360/results/experiments/20261210-042800-851567/zstd_dict.pcap"
+    },
+    {
+        "algorithm": "adaptive",
+        "filename": "reporte.txt",
+        "original_bytes": 2520000,
+        "wan_bytes": 313670,
+        "wan_packets": 2328,
+        "duration_seconds": 0.776118,
+        "effective_mbps": 25.975431570972457,
+        "integrity": true,
+        "sha256": "1f9c22f135a6570e5b71ca5f3a17bfe21fed7886f0d177922796caed0c624b5e",
+        "pcap": "/home/ricardo/SmartWAN360/results/experiments/20261210-042800-851567/adaptive.pcap"
+    }
+]

@@ -1,6 +1,7 @@
 
 import hashlib
 import json
+import re
 import signal
 import struct
 import subprocess
@@ -11,10 +12,14 @@ from pathlib import Path
 
 from lab_control import (
     ALGORITHMS,
+    GATEWAYS,
     PROJECT_DIR,
     set_mode,
-    run_command
+    run_command,
+    stats_path
 )
+
+from wan_profile import as_dict as wan_profile
 
 
 RESULTS_DIR = PROJECT_DIR / 'results' / 'experiments'
@@ -23,10 +28,87 @@ TRAFFIC_DIR = Path('/tmp/smartwan-http')
 SERVER_IP = '10.20.20.10'
 WAN_INTERFACE = 'gA-eth1'
 
+# Version de la politica del motor adaptativo, guardada en cada
+# summary.json para no mezclar corridas de versiones distintas:
+#   1 = prueba los 3 algoritmos en cada paquete (hasta 09/12/2026)
+#   2 = decision por flujo + entropia en cada paquete (11/12, 00:1x)
+#   3 = entropia solo en sondeos + costo CPU por promedio movil
+#   4 = la decision del flujo solo la fija un paquete >= 512 B
+ENGINE_VERSION = 4
+
+# Version del procedimiento de medicion:
+#   1 = tcpdump sin --immediate-mode (perdia el ultimo bloque)
+#   2 = --immediate-mode + verificacion captured == received
+CAPTURE_VERSION = 2
+
 ALLOWED_FILES = (
     'reporte.txt',
-    'enterprise.json'
+    'enterprise.json',
+    'aleatorio.bin'
 )
+
+
+def read_engine_stats(output_dir, algorithm):
+
+    """
+    Estadisticas acumuladas de los motores gA y gB durante la
+    corrida. Los motores se reinician en cada modo, asi que los
+    contadores corresponden solo a este experimento.
+    """
+
+    per_gateway = {}
+
+    for name, *_ in GATEWAYS:
+
+        path = stats_path(name)
+
+        if not path.exists():
+            continue
+
+        data = json.loads(path.read_text())
+
+        per_gateway[name] = data
+
+        (output_dir / f'{algorithm}-{name}-stats.json').write_text(
+            json.dumps(data, indent=4)
+        )
+
+    if not per_gateway:
+        return {}
+
+    modes = {}
+    decisions = {}
+
+    for data in per_gateway.values():
+
+        for key, value in data['mode_counts'].items():
+            modes[key] = modes.get(key, 0) + value
+
+        for key, value in data['decision_counts'].items():
+            decisions[key] = decisions.get(key, 0) + value
+
+    return {
+        # Tiempo dentro de encode_packet / decode_packet en ambos
+        # gateways (incluye los sondeos del modo adaptativo)
+        'compress_ms': sum(
+            d['compress_seconds'] for d in per_gateway.values()
+        ) * 1000,
+        'decompress_ms': sum(
+            d['decompress_seconds'] for d in per_gateway.values()
+        ) * 1000,
+        # Tiempo de CPU total de los procesos del agente
+        'agent_cpu_ms': sum(
+            d['cpu_seconds'] for d in per_gateway.values()
+        ) * 1000,
+        'tunnel_original_bytes': sum(
+            d['original_bytes'] for d in per_gateway.values()
+        ),
+        'tunnel_payload_bytes': sum(
+            d['compressed_bytes'] for d in per_gateway.values()
+        ),
+        'mode_counts': modes,
+        'decision_counts': decisions
+    }
 
 
 def sha256_file(path):
@@ -143,6 +225,12 @@ def run_experiment(net, algorithm, filename, output_dir):
                 '-i', WAN_INTERFACE,
                 '-nn',
                 '-s', '0',
+                # Entregar cada paquete en cuanto llega. Sin esto,
+                # libpcap (TPACKET_V3) agrupa los paquetes en bloques
+                # y el ultimo bloque incompleto se pierde al detener
+                # la captura (se perdia hasta un 30 % de los paquetes)
+                '--immediate-mode',
+                '-B', '8192',
                 '-U',
                 '-w', str(pcap_file),
                 'ip'
@@ -188,8 +276,28 @@ def run_experiment(net, algorithm, filename, output_dir):
         downloaded = int(downloaded)
         duration = float(duration)
 
-        # Permitir que terminen los ACK pendientes
-        time.sleep(0.3)
+        # Permitir que terminen los ACK pendientes y que los
+        # motores escriban sus estadisticas (cada 0.25 s)
+        time.sleep(0.6)
+
+        # Esperar a que tcpdump termine de escribir: el pcap deja
+        # de crecer durante 0.5 s (maximo 10 s)
+        last_size = -1
+        stable_since = time.monotonic()
+        deadline = stable_since + 10
+
+        while time.monotonic() < deadline:
+
+            size = pcap_file.stat().st_size if pcap_file.exists() else 0
+
+            if size != last_size:
+                last_size = size
+                stable_since = time.monotonic()
+
+            elif time.monotonic() - stable_since >= 0.5:
+                break
+
+            time.sleep(0.1)
 
     finally:
 
@@ -207,8 +315,28 @@ def run_experiment(net, algorithm, filename, output_dir):
     if capture.returncode != 0:
         raise RuntimeError('Captura PCAP no finalizada correctamente')
 
-    if '0 packets dropped by kernel' not in capture_log.read_text():
+    capture_text = capture_log.read_text()
+
+    if '0 packets dropped by kernel' not in capture_text:
         raise RuntimeError('Revisar perdida de paquetes de captura')
+
+    # Todo paquete que paso el filtro debe estar escrito en el pcap.
+    # Si no, los bytes WAN estarian subestimados.
+    captured = re.search(r'(\d+) packets? captured', capture_text)
+    received = re.search(r'(\d+) packets? received by filter', capture_text)
+
+    capture_missing = (
+        int(received[1]) - int(captured[1])
+        if captured and received else None
+    )
+
+    capture_complete = capture_missing == 0
+
+    if not capture_complete:
+        print(
+            f'ADVERTENCIA: captura incompleta '
+            f'({capture_missing} paquetes no escritos en el pcap)'
+        )
 
     wan_bytes, wan_packets = read_pcap(pcap_file)
 
@@ -223,9 +351,16 @@ def run_experiment(net, algorithm, filename, output_dir):
         and downloaded == original_file.stat().st_size
     )
 
+    # La copia recibida solo sirve para calcular el hash: una vez
+    # verificada se elimina para no acumular megabytes por corrida
+    received_file.unlink(missing_ok=True)
+
     if not integrity:
         raise RuntimeError('Error de integridad')
 
+    # Goodput: datos utiles (originales) entregados por segundo.
+    # Puede superar el ancho de banda del enlace porque por la WAN
+    # viajan menos bytes que los entregados; NO es ancho de banda.
     effective_mbps = (
         downloaded * 8 / duration / 1_000_000
     )
@@ -240,8 +375,13 @@ def run_experiment(net, algorithm, filename, output_dir):
         'effective_mbps': effective_mbps,
         'integrity': integrity,
         'sha256': original_hash,
-        'pcap': str(pcap_file)
+        'pcap': str(pcap_file),
+        'capture_complete': capture_complete,
+        'capture_missing_packets': capture_missing
     }
+
+    if algorithm != 'baseline':
+        result.update(read_engine_stats(output_dir, algorithm))
 
     if algorithm != 'baseline':
 
@@ -266,6 +406,15 @@ def run_experiment(net, algorithm, filename, output_dir):
     print(f'Tiempo: {duration:.4f} segundos')
     print(f'Rendimiento: {effective_mbps:.2f} Mbps')
     print('Integridad: OK')
+
+    if 'compress_ms' in result:
+        print(
+            f'Compresion: {result["compress_ms"]:.1f} ms | '
+            f'Descompresion: {result["decompress_ms"]:.1f} ms | '
+            f'CPU agente: {result["agent_cpu_ms"]:.1f} ms'
+        )
+        print(f'Modos: {result["mode_counts"]}')
+        print(f'Decisiones: {result["decision_counts"]}')
 
     return result
 
@@ -325,6 +474,9 @@ def run_benchmark(net, filename='enterprise.json'):
         summary = {
             'timestamp': timestamp,
             'filename': filename,
+            'wan_profile': wan_profile(),
+            'engine_version': ENGINE_VERSION,
+            'capture_version': CAPTURE_VERSION,
             'results': results
         }
 

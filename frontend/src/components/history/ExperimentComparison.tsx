@@ -82,7 +82,7 @@ export default function ExperimentComparison({
       second: formatPercent(b.wan_saving_percent),
     },
     {
-      label: 'Rendimiento efectivo',
+      label: 'Goodput',
       first: formatMbps(a.effective_mbps),
       second: formatMbps(b.effective_mbps),
     },

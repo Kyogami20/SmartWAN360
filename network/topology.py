@@ -7,6 +7,11 @@ from mininet.log import setLogLevel, info
 from lab_server import LabServer
 
 from lab_control import initialize_lab, shutdown_lab
+from wan_profile import (
+    WAN_BANDWIDTH_MBPS,
+    WAN_DELAY_MS,
+    WAN_LOSS_PERCENT
+)
 
 def create_network():
 
@@ -34,9 +39,9 @@ def create_network():
     net.addLink(
         gA, gB,
         cls=TCLink,
-        bw=5,
-        delay='25ms',
-        loss=0
+        bw=WAN_BANDWIDTH_MBPS,
+        delay=f'{WAN_DELAY_MS}ms',
+        loss=WAN_LOSS_PERCENT
     )
 
     net.addLink(gB, s1)
@@ -64,7 +69,10 @@ def create_network():
             'ip route replace 10.10.10.0/24 via 10.0.0.1'
         )
 
-        # 6. Ajustar MTU para el futuro tunel
+        # 6. Reducir MTU de las LAN a 1400 B: el tunel agrega
+        #    35 B (IPv4 20 + UDP 8 + cabecera SWAN 7) y asi el
+        #    paquete encapsulado nunca supera 1500 B en la WAN
+        #    (sin fragmentacion IP)
         c1.cmd('ip link set c1-eth0 mtu 1400')
         gA.cmd('ip link set gA-eth0 mtu 1400')
         gB.cmd('ip link set gB-eth1 mtu 1400')
@@ -72,7 +80,11 @@ def create_network():
 
         info('\n*** SmartWAN 360 Lab ***\n')
         info('*** Red virtual iniciada\n')
-        info('*** WAN: 5 Mbps | 25 ms por sentido\n\n')
+        info(
+            f'*** WAN: {WAN_BANDWIDTH_MBPS} Mbps | '
+            f'{WAN_DELAY_MS} ms por sentido | '
+            f'{WAN_LOSS_PERCENT}% perdida\n\n'
+        )
 
         # 7. Abrir consola interactiva
         initialize_lab(net, 'adaptive')

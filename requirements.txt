@@ -1,0 +1,10 @@
+# Backend de la plataforma web (entorno virtual .venv)
+fastapi==0.166.0
+uvicorn==0.56.0
+pydantic==2.14.4
+
+# El motor de compresion (engine/) corre con el Python del sistema
+# dentro de Mininet (como root), por eso sus dependencias se instalan
+# con apt y no aqui:
+#   sudo apt install python3-lz4 python3-zstandard
+# Versiones verificadas: python3-lz4 4.0.2, python3-zstandard 0.22.0

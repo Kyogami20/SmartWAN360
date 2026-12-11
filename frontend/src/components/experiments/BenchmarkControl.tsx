@@ -3,6 +3,7 @@ import {
   FlaskConical,
   FileJson,
   FileText,
+  FileLock,
   ShieldCheck,
   Play,
   LoaderCircle,
@@ -36,6 +37,14 @@ const profiles = [
     description:
       'Archivo de texto repetitivo de alta compresibilidad.',
     icon: FileText,
+  },
+  {
+    id: 'aleatorio.bin',
+    name: 'Datos incompresibles',
+    size: '2.00 MB',
+    description:
+      'Bytes aleatorios: simula tráfico cifrado o ya comprimido.',
+    icon: FileLock,
   },
 ] as const
 

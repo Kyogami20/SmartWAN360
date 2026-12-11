@@ -322,11 +322,11 @@ export default function Experiments({
               />
 
               <MetricCard
-                title="Rendimiento efectivo"
+                title="Goodput"
                 value={formatMbps(
                   adaptive.effective_mbps
                 )}
-                description="Datos originales entregados por segundo."
+                description="Datos útiles entregados por segundo (no es la capacidad del enlace)."
                 icon={Gauge}
               />
 

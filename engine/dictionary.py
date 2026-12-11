@@ -1,4 +1,21 @@
 
+"""
+Diccionario Zstandard de dominio para SmartWAN 360.
+
+IMPORTANTE (validez experimental):
+El diccionario se entrena con registros JSON del MISMO esquema que
+la carga de prueba enterprise.json (mismos campos y vocabulario),
+pero con una semilla distinta (TRAINING_SEED=42 para entrenar,
+2028 en services/generate_traffic.py para la carga), por lo que los
+registros concretos no se repiten.
+
+Esto modela el uso real de los diccionarios Zstd: se entrenan con
+trafico historico de la misma aplicacion. Por eso el resultado con
+enterprise.json es el MEJOR CASO del diccionario. Con datos de un
+formato que no conoce (reporte.txt) la ganancia frente a Zstd sin
+diccionario es marginal. Ambos casos se reportan en el informe.
+"""
+
 import json
 import random
 from pathlib import Path
@@ -14,6 +31,9 @@ DICT_PATH = (
 )
 
 DICT_SIZE = 8192
+
+# Semilla de entrenamiento (distinta de la carga de evaluacion)
+TRAINING_SEED = 42
 
 
 def generate_samples(count=2000, seed=42):
@@ -73,7 +93,7 @@ def generate_samples(count=2000, seed=42):
 
 def train_dictionary():
 
-    samples = generate_samples()
+    samples = generate_samples(seed=TRAINING_SEED)
 
     dictionary = zstd.train_dictionary(
         DICT_SIZE,

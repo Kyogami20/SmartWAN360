@@ -74,9 +74,9 @@ export default function Dashboard({
         />
 
         <MetricCard
-          title="Rendimiento efectivo"
+          title="Goodput"
           value={formatMbps(data.effective_mbps)}
-          description="Volumen original entregado por segundo."
+          description="Datos útiles entregados por segundo (no es la capacidad del enlace)."
           icon={Gauge}
         />
 

@@ -62,7 +62,8 @@ export default function ResultsTable({
                 'Paquetes',
                 'Tiempo',
                 'Ahorro WAN',
-                'Mbps efectivos',
+                'Goodput',
+                'T. compresión',
                 'Aceleración',
                 'Integridad',
               ].map(header => (
@@ -136,6 +137,13 @@ export default function ResultsTable({
 
                 <td className="whitespace-nowrap
                                px-4 py-4 text-slate-300">
+                  {result.compress_ms === undefined
+                    ? '—'
+                    : `${result.compress_ms.toFixed(1)} ms`}
+                </td>
+
+                <td className="whitespace-nowrap
+                               px-4 py-4 text-slate-300">
                   {result.speedup.toFixed(2)}×
                 </td>
 
@@ -175,8 +183,11 @@ export default function ResultsTable({
       <div className="p-4 text-xs leading-relaxed
                       text-slate-500">
         La integridad se verifica mediante SHA-256.
-        El rendimiento efectivo no representa un aumento
-        de la capacidad física del enlace WAN.
+        Goodput = datos útiles entregados por segundo; puede
+        superar los Mbps del enlace porque por la WAN viajan
+        menos bytes, pero no aumenta su capacidad física.
+        T. compresión = tiempo total del motor en gA y gB
+        (— en experimentos anteriores a esta métrica).
       </div>
 
     </section>

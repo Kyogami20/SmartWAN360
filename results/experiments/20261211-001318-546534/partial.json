@@ -1,0 +1,169 @@
+[
+    {
+        "algorithm": "baseline",
+        "filename": "aleatorio.bin",
+        "original_bytes": 2000000,
+        "wan_bytes": 1963115,
+        "wan_packets": 1411,
+        "duration_seconds": 3.496218,
+        "effective_mbps": 4.576373670062908,
+        "integrity": true,
+        "sha256": "fcac18e2e1030763e8dcafc693c8f9104dbd2c8b22246f9bd93907eac93825ce",
+        "pcap": "/home/ricardo/SmartWAN360/results/experiments/20261211-001318-546534/baseline.pcap"
+    },
+    {
+        "algorithm": "raw",
+        "filename": "aleatorio.bin",
+        "original_bytes": 2000000,
+        "wan_bytes": 2147717,
+        "wan_packets": 2296,
+        "duration_seconds": 3.589724,
+        "effective_mbps": 4.4571671805409,
+        "integrity": true,
+        "sha256": "fcac18e2e1030763e8dcafc693c8f9104dbd2c8b22246f9bd93907eac93825ce",
+        "pcap": "/home/ricardo/SmartWAN360/results/experiments/20261211-001318-546534/raw.pcap",
+        "compress_ms": 7.497853048334946,
+        "decompress_ms": 13.772137950581964,
+        "agent_cpu_ms": 274.505564,
+        "tunnel_original_bytes": 2125501,
+        "tunnel_payload_bytes": 2125501,
+        "mode_counts": {
+            "RAW": 2405,
+            "LZ4": 0,
+            "ZSTD": 0,
+            "ZSTD_DICT": 0
+        },
+        "decision_counts": {
+            "ICMP": 0,
+            "SMALL": 0,
+            "HIGH_ENTROPY": 0,
+            "PROBE": 0,
+            "CACHED": 0,
+            "OTHER": 0
+        }
+    },
+    {
+        "algorithm": "lz4",
+        "filename": "aleatorio.bin",
+        "original_bytes": 2000000,
+        "wan_bytes": 2148008,
+        "wan_packets": 2299,
+        "duration_seconds": 3.587133,
+        "effective_mbps": 4.4603866095848685,
+        "integrity": true,
+        "sha256": "fcac18e2e1030763e8dcafc693c8f9104dbd2c8b22246f9bd93907eac93825ce",
+        "pcap": "/home/ricardo/SmartWAN360/results/experiments/20261211-001318-546534/lz4.pcap",
+        "compress_ms": 22.515511975143454,
+        "decompress_ms": 13.938690934082842,
+        "agent_cpu_ms": 293.23269899999997,
+        "tunnel_original_bytes": 2125709,
+        "tunnel_payload_bytes": 2125697,
+        "mode_counts": {
+            "RAW": 2408,
+            "LZ4": 1,
+            "ZSTD": 0,
+            "ZSTD_DICT": 0
+        },
+        "decision_counts": {
+            "ICMP": 0,
+            "SMALL": 0,
+            "HIGH_ENTROPY": 0,
+            "PROBE": 0,
+            "CACHED": 0,
+            "OTHER": 0
+        }
+    },
+    {
+        "algorithm": "zstd",
+        "filename": "aleatorio.bin",
+        "original_bytes": 2000000,
+        "wan_bytes": 2146959,
+        "wan_packets": 2302,
+        "duration_seconds": 3.581892,
+        "effective_mbps": 4.466913016919549,
+        "integrity": true,
+        "sha256": "fcac18e2e1030763e8dcafc693c8f9104dbd2c8b22246f9bd93907eac93825ce",
+        "pcap": "/home/ricardo/SmartWAN360/results/experiments/20261211-001318-546534/zstd.pcap",
+        "compress_ms": 49.909655876035686,
+        "decompress_ms": 13.969171957796789,
+        "agent_cpu_ms": 320.12926799999997,
+        "tunnel_original_bytes": 2125865,
+        "tunnel_payload_bytes": 2125849,
+        "mode_counts": {
+            "RAW": 2411,
+            "LZ4": 0,
+            "ZSTD": 1,
+            "ZSTD_DICT": 0
+        },
+        "decision_counts": {
+            "ICMP": 0,
+            "SMALL": 0,
+            "HIGH_ENTROPY": 0,
+            "PROBE": 0,
+            "CACHED": 0,
+            "OTHER": 0
+        }
+    },
+    {
+        "algorithm": "zstd_dict",
+        "filename": "aleatorio.bin",
+        "original_bytes": 2000000,
+        "wan_bytes": 2147716,
+        "wan_packets": 2296,
+        "duration_seconds": 3.585065,
+        "effective_mbps": 4.4629595279304555,
+        "integrity": true,
+        "sha256": "fcac18e2e1030763e8dcafc693c8f9104dbd2c8b22246f9bd93907eac93825ce",
+        "pcap": "/home/ricardo/SmartWAN360/results/experiments/20261211-001318-546534/zstd_dict.pcap",
+        "compress_ms": 65.17788894598198,
+        "decompress_ms": 14.667530962469755,
+        "agent_cpu_ms": 337.690963,
+        "tunnel_original_bytes": 2125449,
+        "tunnel_payload_bytes": 2125448,
+        "mode_counts": {
+            "RAW": 2403,
+            "LZ4": 0,
+            "ZSTD": 0,
+            "ZSTD_DICT": 1
+        },
+        "decision_counts": {
+            "ICMP": 0,
+            "SMALL": 0,
+            "HIGH_ENTROPY": 0,
+            "PROBE": 0,
+            "CACHED": 0,
+            "OTHER": 0
+        }
+    },
+    {
+        "algorithm": "adaptive",
+        "filename": "aleatorio.bin",
+        "original_bytes": 2000000,
+        "wan_bytes": 2148323,
+        "wan_packets": 2302,
+        "duration_seconds": 3.584234,
+        "effective_mbps": 4.463994259303383,
+        "integrity": true,
+        "sha256": "fcac18e2e1030763e8dcafc693c8f9104dbd2c8b22246f9bd93907eac93825ce",
+        "pcap": "/home/ricardo/SmartWAN360/results/experiments/20261211-001318-546534/adaptive.pcap",
+        "compress_ms": 268.0131310571596,
+        "decompress_ms": 14.6587359959085,
+        "agent_cpu_ms": 534.960049,
+        "tunnel_original_bytes": 2125813,
+        "tunnel_payload_bytes": 2125813,
+        "mode_counts": {
+            "RAW": 2411,
+            "LZ4": 0,
+            "ZSTD": 0,
+            "ZSTD_DICT": 0
+        },
+        "decision_counts": {
+            "ICMP": 4,
+            "SMALL": 920,
+            "HIGH_ENTROPY": 1484,
+            "PROBE": 2,
+            "CACHED": 1,
+            "OTHER": 0
+        }
+    }
+]

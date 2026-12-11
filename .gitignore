@@ -53,3 +53,14 @@ Thumbs.db
 *.qcow2
 *.iso
 *.utm/
+
+# Copias recibidas en los experimentos (solo sirven para el SHA-256,
+# que ya queda registrado en summary.json)
+results/experiments/*/*-received
+
+# Estadisticas temporales del motor
+*.json.tmp
+
+# Los logs de tcpdump son la evidencia de que cada captura esta
+# completa (captured == received); se versionan
+!results/experiments/*/*-capture.log

@@ -74,12 +74,18 @@ export function exportExperimentCSV(
     'wan_bytes',
     'wan_packets',
     'duration_seconds',
-    'effective_mbps',
+    'goodput_mbps',
     'wan_saving_percent',
     'speedup',
     'time_reduction_percent',
     'integrity',
     'sha256',
+    'compress_ms',
+    'decompress_ms',
+    'agent_cpu_ms',
+    'wan_bandwidth_mbps',
+    'wan_delay_ms',
+    'wan_loss_percent',
   ]
 
   const rows = summary.results.map(result => [
@@ -97,6 +103,12 @@ export function exportExperimentCSV(
     result.time_reduction_percent,
     result.integrity,
     result.sha256,
+    result.compress_ms ?? '',
+    result.decompress_ms ?? '',
+    result.agent_cpu_ms ?? '',
+    summary.wan_profile?.bandwidth_mbps ?? '',
+    summary.wan_profile?.delay_ms ?? '',
+    summary.wan_profile?.loss_percent ?? '',
   ])
 
   const csv = [

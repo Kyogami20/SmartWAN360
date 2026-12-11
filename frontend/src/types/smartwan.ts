@@ -10,6 +10,13 @@ export type Algorithm =
 export type TrafficFile =
   | 'reporte.txt'
   | 'enterprise.json'
+  | 'aleatorio.bin'
+
+export interface WanProfile {
+  bandwidth_mbps: number
+  delay_ms: number
+  loss_percent: number
+}
 
 export interface ExperimentResult {
   algorithm: Algorithm
@@ -25,6 +32,14 @@ export interface ExperimentResult {
   wan_saving_percent: number
   speedup: number
   time_reduction_percent: number
+  // Metricas del agente (solo experimentos nuevos)
+  compress_ms?: number
+  decompress_ms?: number
+  agent_cpu_ms?: number
+  tunnel_original_bytes?: number
+  tunnel_payload_bytes?: number
+  mode_counts?: Record<string, number>
+  decision_counts?: Record<string, number>
 }
 
 export interface DashboardData {
@@ -62,6 +77,7 @@ export interface LabStatus {
 export interface ExperimentSummary {
   timestamp: string
   filename: string
+  wan_profile?: WanProfile
   results: ExperimentResult[]
 }
 

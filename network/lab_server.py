@@ -12,6 +12,8 @@ from lab_control import (
     set_mode
 )
 
+from wan_profile import as_dict as wan_profile
+
 from experiment import (
     ALLOWED_FILES,
     run_benchmark
@@ -84,10 +86,7 @@ class LabServer:
             'algorithm': self.algorithm,
             'http_active': http_active,
             'gateways': gateways,
-            'wan': {
-                'bandwidth_mbps': 5,
-                'delay_ms': 25
-            }
+            'wan': wan_profile()
         }
 
     def change_mode(self, algorithm):

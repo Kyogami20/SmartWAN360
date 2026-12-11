@@ -1,9 +1,16 @@
 
+import random
 import subprocess
 import time
 import re
 
 from pathlib import Path
+
+from wan_profile import (
+    WAN_BANDWIDTH_MBPS,
+    WAN_DELAY_MS,
+    WAN_LOSS_PERCENT
+)
 
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
@@ -36,6 +43,11 @@ GATEWAYS = [
 ]
 
 PROCESSES = {}
+
+
+def stats_path(name):
+
+    return Path(f'/tmp/smartwan-{name}-stats.json')
 
 
 def run_command(node, arguments):
@@ -129,6 +141,9 @@ def start_engines(net, algorithm):
 
         log_path = f'/tmp/smartwan-{name}.log'
 
+        # Cada arranque del motor empieza con contadores en cero
+        stats_path(name).unlink(missing_ok=True)
+
         with open(log_path, 'w') as log:
 
             process = node.popen(
@@ -138,7 +153,9 @@ def start_engines(net, algorithm):
                     str(ENGINE_PATH),
                     '--local', local,
                     '--peer', peer,
-                    '--algorithm', algorithm
+                    '--algorithm', algorithm,
+                    '--bandwidth-mbps', str(WAN_BANDWIDTH_MBPS),
+                    '--stats-file', str(stats_path(name))
                 ],
                 stdout=log,
                 stderr=subprocess.STDOUT
@@ -271,6 +288,17 @@ def prepare_traffic():
             encoding='utf-8'
         )
 
+    # Carga incompresible: bytes pseudoaleatorios con semilla fija
+    # (reproducible). Representa trafico cifrado o ya comprimido
+    # (ZIP, JPEG, video, TLS), donde comprimir no aporta nada.
+    random_file = TRAFFIC_DIR / 'aleatorio.bin'
+
+    if not random_file.exists():
+
+        random_file.write_bytes(
+            random.Random(2026).randbytes(2_000_000)
+        )
+
     enterprise = TRAFFIC_DIR / 'enterprise.json'
 
     if not enterprise.exists():
@@ -383,8 +411,9 @@ def initialize_lab(net, algorithm='adaptive'):
         print('\n================================')
         print(' SMARTWAN 360 LISTO PARA OPERAR')
         print(f' Modo: {algorithm.upper()}')
-        print(' WAN: 5 Mbps')
-        print(' Latencia: 25 ms por sentido')
+        print(f' WAN: {WAN_BANDWIDTH_MBPS} Mbps')
+        print(f' Latencia: {WAN_DELAY_MS} ms por sentido')
+        print(f' Perdida: {WAN_LOSS_PERCENT}%')
         print('================================\n')
 
     except Exception:
